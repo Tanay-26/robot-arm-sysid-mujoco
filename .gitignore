@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Experiment outputs (regenerate with `make run`)
+data/
+data_fast/
+data_mass/
+results/
+results_fast/
+results_mass/
+
+# Environment / OS / editors
+.env
+.DS_Store
+.idea/
+.vscode/

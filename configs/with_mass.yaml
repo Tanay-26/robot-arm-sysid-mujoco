@@ -1,0 +1,42 @@
+# 28-parameter variant: also identifies link masses (and their inertias, which
+# are rescaled with the mass). Harder, because mass is partially masked by the
+# controller's gravity feed-forward.
+model:
+  xml_path: models/arm7dof.xml
+  parameters: [damping, frictionloss, armature, mass]
+  perturbation: 0.5
+  bound_lo: 0.2
+  bound_hi: 5.0
+trajectory:
+  kinds: [multisine, chirp, step, sinusoid]
+  duration: 3.0
+  control_hz: 100.0
+  log_hz: 50.0
+  amplitude: 0.30
+  n_train_seeds: 4
+  n_test_seeds: 3
+  seed: 0
+controller:
+  kp: [120, 120, 100, 100, 60, 40, 20]
+  kd: [12, 12, 10, 10, 6, 4, 2]
+  torque_limit: 200.0
+  gravity_compensation: true
+noise:
+  position_std: 0.0002
+  velocity_std: 0.002
+optim:
+  method: trf
+  loss: linear
+  f_scale: 1.0
+  shooting_window: 25
+  x_scale: jac
+  max_nfev: 400
+  ftol: 1.0e-10
+  xtol: 1.0e-12
+  gtol: 1.0e-10
+  diff_step: 0.001
+  init_jitter: 0.0
+  verbose: 2
+paths:
+  data_dir: data_mass
+  results_dir: results_mass

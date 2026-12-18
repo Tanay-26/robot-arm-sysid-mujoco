@@ -1,0 +1,92 @@
+<mujoco model="arm7dof">
+  <!--
+    7-DoF serial manipulator (Franka-Panda-like kinematics: alternating
+    roll/pitch axes).  Every parameter that the system-identification
+    pipeline estimates is declared explicitly here so that it can be
+    read back and overwritten through mjModel at run time:
+
+      * joint damping       (N m s / rad)   -> model.dof_damping
+      * joint frictionloss  (N m)           -> model.dof_frictionloss
+      * joint armature      (kg m^2)        -> model.dof_armature
+      * link mass           (kg)            -> model.body_mass (+ inertia rescale)
+
+    The numbers below are the NOMINAL (CAD / datasheet) values.  The
+    "real robot" used to generate measurements is this same model with a
+    perturbed parameter vector (see sysid.model.perturb_parameters).
+  -->
+  <compiler angle="radian" autolimits="true" inertiafromgeom="auto"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81" cone="elliptic"/>
+
+  <default>
+    <joint type="hinge" limited="true" damping="1.0" frictionloss="0.2" armature="0.05"/>
+    <geom type="capsule" rgba="0.75 0.78 0.82 1" contype="0" conaffinity="0"/>
+    <motor ctrlrange="-200 200"/>
+  </default>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.16 0.18 0.22" rgb2="0.04 0.05 0.07" width="256" height="256"/>
+    <material name="link" rgba="0.76 0.79 0.83 1" specular="0.4" shininess="0.3"/>
+    <material name="joint" rgba="0.18 0.45 0.78 1" specular="0.5" shininess="0.4"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 2.5" dir="0 0 -1" diffuse="0.8 0.8 0.8"/>
+    <geom name="floor" type="plane" size="2 2 0.05" rgba="0.2 0.22 0.25 1" contype="0" conaffinity="0"/>
+
+    <body name="link0" pos="0 0 0.1">
+      <geom name="g_base" type="cylinder" size="0.07 0.1" mass="3.0" material="link"/>
+
+      <body name="link1" pos="0 0 0.1">
+        <joint name="joint1" axis="0 0 1" range="-2.8973 2.8973"/>
+        <geom name="g_link1" fromto="0 0 0 0 0 0.19" size="0.055" mass="4.0" material="joint"/>
+
+        <body name="link2" pos="0 0 0.19">
+          <joint name="joint2" axis="0 1 0" range="-1.7628 1.7628"/>
+          <geom name="g_link2" fromto="0 0 0 0 0 0.20" size="0.05" mass="3.6" material="link"/>
+
+          <body name="link3" pos="0 0 0.20">
+            <joint name="joint3" axis="0 0 1" range="-2.8973 2.8973"/>
+            <geom name="g_link3" fromto="0 0 0 0 0 0.19" size="0.045" mass="2.8" material="joint"/>
+
+            <body name="link4" pos="0 0 0.19">
+              <joint name="joint4" axis="0 -1 0" range="-3.0718 -0.0698"/>
+              <geom name="g_link4" fromto="0 0 0 0 0 0.17" size="0.042" mass="2.4" material="link"/>
+
+              <body name="link5" pos="0 0 0.17">
+                <joint name="joint5" axis="0 0 1" range="-2.8973 2.8973"/>
+                <geom name="g_link5" fromto="0 0 0 0 0 0.16" size="0.038" mass="1.6" material="joint"/>
+
+                <body name="link6" pos="0 0 0.16">
+                  <joint name="joint6" axis="0 1 0" range="-0.0175 3.7525"/>
+                  <geom name="g_link6" fromto="0 0 0 0 0 0.11" size="0.035" mass="1.2" material="link"/>
+
+                  <body name="link7" pos="0 0 0.11">
+                    <joint name="joint7" axis="0 0 1" range="-2.8973 2.8973"/>
+                    <geom name="g_link7" fromto="0 0 0 0 0 0.08" size="0.030" mass="0.7" material="joint"/>
+                    <site name="ee" pos="0 0 0.09" size="0.012" rgba="0.95 0.45 0.2 1"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="m1" joint="joint1" gear="1"/>
+    <motor name="m2" joint="joint2" gear="1"/>
+    <motor name="m3" joint="joint3" gear="1"/>
+    <motor name="m4" joint="joint4" gear="1"/>
+    <motor name="m5" joint="joint5" gear="1"/>
+    <motor name="m6" joint="joint6" gear="1"/>
+    <motor name="m7" joint="joint7" gear="1"/>
+  </actuator>
+
+  <sensor>
+    <jointpos joint="joint1"/><jointpos joint="joint2"/><jointpos joint="joint3"/>
+    <jointpos joint="joint4"/><jointpos joint="joint5"/><jointpos joint="joint6"/>
+    <jointpos joint="joint7"/>
+  </sensor>
+</mujoco>

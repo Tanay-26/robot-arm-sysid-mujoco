@@ -1,0 +1,45 @@
+# Default experiment. Every field maps onto a dataclass in sysid/config.py.
+model:
+  xml_path: models/arm7dof.xml
+  parameters: [damping, frictionloss, armature]   # add `mass` for 28 parameters
+  perturbation: 0.6        # log-uniform half-width of the hidden plant drift
+  bound_lo: 0.15           # search box, as a multiple of the nominal value
+  bound_hi: 6.0
+
+trajectory:
+  kinds: [multisine, chirp, step, sinusoid]
+  duration: 3.0            # seconds per rollout
+  control_hz: 100.0
+  log_hz: 50.0
+  amplitude: 0.30          # rad, about the mid-range posture
+  n_train_seeds: 4         # 4 kinds x 4 seeds = 16 training rollouts
+  n_test_seeds: 3          # 4 kinds x 3 unseen seeds = 12 held-out rollouts
+  seed: 0
+
+controller:
+  kp: [120, 120, 100, 100, 60, 40, 20]
+  kd: [12, 12, 10, 10, 6, 4, 2]
+  torque_limit: 200.0
+  gravity_compensation: true
+
+noise:
+  position_std: 0.0002     # rad, encoder noise on the logged measurements
+  velocity_std: 0.002      # rad/s
+
+optim:
+  method: trf
+  loss: linear
+  f_scale: 1.0
+  shooting_window: 25      # logged samples per multiple-shooting arc (0.5 s)
+  x_scale: jac
+  max_nfev: 300
+  ftol: 1.0e-10
+  xtol: 1.0e-12
+  gtol: 1.0e-10
+  diff_step: 0.001
+  init_jitter: 0.0
+  verbose: 2
+
+paths:
+  data_dir: data
+  results_dir: results
